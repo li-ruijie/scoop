@@ -1,16 +1,16 @@
 {
-    "version": "1.5.0.1237a",
+    "version": "1.5.0.1424b",
     "description": "Locate files and folders by name instantly.",
     "homepage": "https://www.voidtools.com",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://www.voidtools.com/Everything-1.5.0.1237a.x64.zip",
-            "hash": "409237ddca7b80a1bbc26289edf5b9c54ae289651945de0e60db81e66557a0d7"
+            "url": "https://www.voidtools.com/Everything-1.5.0.1424b.x64.zip",
+            "hash": "f8e5d907305fc1aff288ad4d722548f36a1ef8c3389933b1fbc935dba7083084"
         },
         "32bit": {
-            "url": "https://www.voidtools.com/Everything-1.5.0.1237a.x86.zip",
-            "hash": "33ff6f7791a11640bb5512db81795602af00d41157790c65859593e66e8174f3"
+            "url": "https://www.voidtools.com/Everything-1.5.0.1424b.x86.zip",
+            "hash": "0335516c9f539c9d5c5c51e3375a8d3d2a71d7072e4a207283e1e608aab43b23"
         }
     },
     "pre_install": [
@@ -22,8 +22,8 @@
         "script": "Get-ChildItem \"$dir\\*\" -Include 'Everything.ini', 'Everything.db', 'Bookmarks.csv' | Copy-Item -Destination \"$persist_dir\" -ErrorAction SilentlyContinue -Force"
     },
     "checkver": {
-        "url": "https://www.voidtools.com/forum/viewtopic.php?t=9787",
-        "regex": "class=\"postlink\">Everything-(\\d+.*?a)\\.x64\\.zip<"
+        "url": "https://www.voidtools.com/everything-1.5/",
+        "regex": "href=\"/Everything-([\\d.]+[a-z]?)\\.x64\\.zip\""
     },
     "autoupdate": {
         "architecture": {
@@ -33,6 +33,10 @@
             "32bit": {
                 "url": "https://www.voidtools.com/Everything-$version.x86.zip"
             }
+        },
+        "hash": {
+            "url": "https://www.voidtools.com/Everything-$version.sha256",
+            "regex": "([a-fA-F0-9]{64})\\s+\\*?$basename"
         }
     }
 }
