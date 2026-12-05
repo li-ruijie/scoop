@@ -34,6 +34,27 @@ jobs:
           done
           exit 1
 
+      # checkver sends no token with a checkver.url on api.github.com, so those requests share
+      # the unauthenticated limit of 60 an hour per IP with every other user of the runner IPs.
+      # A private_hosts entry in a throwaway Scoop config adds the job token to requests for
+      # api.github.com alone. The variable is not named SCOOP_GH_TOKEN, GH_TOKEN, or GITHUB_TOKEN,
+      # since Scoop would then also move every "github" shorthand manifest onto the API, where a
+      # regex written for the release page no longer matches.
+      - name: Authenticate checkver requests to the GitHub API
+        shell: pwsh
+        env:
+          CHECKVER_API_TOKEN: ${{ github.token }}
+        run: |
+          $configHome = Join-Path $env:RUNNER_TEMP 'scoop-config'
+          New-Item -ItemType Directory -Force (Join-Path $configHome 'scoop') | Out-Null
+          @{
+              private_hosts = @(@{
+                  match   = '^https://api\.github\.com/'
+                  headers = "Authorization=Bearer $env:CHECKVER_API_TOKEN"
+              })
+          } | ConvertTo-Json -Depth 3 | Set-Content (Join-Path $configHome 'scoop/config.json')
+          "XDG_CONFIG_HOME=$configHome" >> $env:GITHUB_ENV
+
       # Rerunning checkver after a partial failure is safe, since a manifest
       # it has already rewritten is checked again and left as it is.
       - name: Run checkver on all manifests
