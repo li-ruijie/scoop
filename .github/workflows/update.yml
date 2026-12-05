@@ -13,9 +13,12 @@ jobs:
     permissions:
       contents: write
     steps:
+      # The branch rather than the triggering commit, so a rerun starts from the tip of main and its
+      # commit step does not fail on a stale expectedHeadOid.
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.ref }}
           persist-credentials: false
 
       # The network-bound steps retry after a delay, so a transient fault
@@ -55,24 +58,13 @@ jobs:
           } | ConvertTo-Json -Depth 3 | Set-Content (Join-Path $configHome 'scoop/config.json')
           "XDG_CONFIG_HOME=$configHome" >> $env:GITHUB_ENV
 
-      # Rerunning checkver after a partial failure is safe, since a manifest
-      # it has already rewritten is checked again and left as it is.
+      # checkver exits 0 when a manifest fails, so the script reads failures from its output,
+      # retries the failed manifests, and writes those still failing to the output "failed". The
+      # step itself succeeds, so the commit step still commits what did update.
       - name: Run checkver on all manifests
+        id: checkver
         shell: bash
-        run: |
-          for attempt in 1 2 3; do
-            pwsh -NoProfile -Command '
-              $ErrorActionPreference = "Stop"
-              $scoopBin = Join-Path $env:RUNNER_TEMP "scoop-bin"
-              & "$scoopBin/bin/checkver.ps1" -Dir bucket -Update
-              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            ' 2>&1 && exit 0
-            if [ "$attempt" -lt 3 ]; then
-              echo "::warning::checkver attempt $attempt failed, retrying in 120 s"
-              sleep 120
-            fi
-          done
-          exit 1
+        run: bash .github/scripts/checkver.sh "$RUNNER_TEMP/scoop-bin"
 
       # Commits are created through the GraphQL API rather than with `git
       # commit`, so GitHub signs them and they show as Verified. A commit
@@ -145,3 +137,16 @@ jobs:
             }
 
             core.info(`Committed ${changed.length} manifest update(s)`);
+
+      # retry.yml does not rerun a run whose only failed step is this one, since these manifests
+      # have already been tried three times.
+      - name: Report manifests that still fail
+        if: steps.checkver.outputs.failed != ''
+        shell: bash
+        env:
+          FAILED: ${{ steps.checkver.outputs.failed }}
+        run: |
+          for app in $FAILED; do
+            echo "::error title=$app::checkver or autoupdate failed on three attempts"
+          done
+          exit 1

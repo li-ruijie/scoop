@@ -20,11 +20,19 @@ jobs:
       actions: write
     steps:
       # A full rerun, since a run that failed at startup has no failed jobs
-      # for --failed to select.
+      # for --failed to select. A run whose only failed step is the report of
+      # manifests still failing is left alone, since those were already tried
+      # three times. A startup failure has no steps and is still rerun.
       - name: Wait, then rerun the failed run
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
+          failed=$(gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --json jobs \
+            --jq '[.jobs[].steps[] | select(.conclusion == "failure") | .name] | join(",")')
+          if [ "$failed" = "Report manifests that still fail" ]; then
+            echo "Only manifests already tried three times failed, so not rerunning"
+            exit 0
+          fi
           sleep 600
           gh run rerun "$RUN_ID" --repo "$GITHUB_REPOSITORY"
