@@ -1,12 +1,12 @@
 {
-    "version": "20261202.0521-89ef6d59",
+    "version": "20261206.1036-d0d004fc",
     "description": "A simple GUI for Neovim (nightly build)",
     "homepage": "https://neovide.dev",
     "license": "MIT",
     "architecture": {
         "64bit": {
             "url": "https://github.com/neovide/neovide/releases/download/nightly/neovide-windows-x86_64.zip",
-            "hash": "5f4ab1dd6863bf197a04def3d2339e03ec63143c54ae2e87a117b77cd8a74232"
+            "hash": "c634cd4c3e378735fad67bf700217cc1d50a5f1a2c7b92e0f1394cd2f635a7a5"
         }
     },
     "bin": "neovide.exe",
