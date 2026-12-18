@@ -1,12 +1,12 @@
 {
-    "version": "9.20.0",
+    "version": "9.21.0",
     "description": "E-book manager.",
     "homepage": "https://calibre-ebook.com/",
     "license": "GPL-3.0-only",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/kovidgoyal/calibre/releases/download/v9.20.0/calibre-64bit-9.20.0.msi",
-            "hash": "bfc1e32611813f39241e297ad90c174cf80b27cda0003cbde904dbd19e20ca3b",
+            "url": "https://github.com/kovidgoyal/calibre/releases/download/v9.21.0/calibre-64bit-9.21.0.msi",
+            "hash": "7cf0b104dc427adebd89284b6d3324da687be29a14a956ec734c14557d9d682c",
             "extract_dir": "PFiles\\Calibre2"
         }
     },
