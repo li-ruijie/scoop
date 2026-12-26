@@ -2,11 +2,11 @@
     "homepage": "https://www.vim.org",
     "description": "A highly configurable text editor for efficiently creating and changing any kind of text.",
     "license": "Vim",
-    "version": "9.2.1590",
+    "version": "9.2.1600",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/vim/vim-win32-installer/releases/download/v9.2.1590/gvim_9.2.1590_x64.zip",
-            "hash": "71bfec994c19447a55dd57198c3f7980d52e6245f68ac57418f9e82ed00c8526"
+            "url": "https://github.com/vim/vim-win32-installer/releases/download/v9.2.1600/gvim_9.2.1600_x64.zip",
+            "hash": "0e478f35349cf40d55eda9f5e44722aab89af6dc65b99ec796ed343ab8337bd9"
         }
     },
     "extract_dir": "vim\\vim92",
